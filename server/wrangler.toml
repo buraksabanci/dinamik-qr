@@ -1,0 +1,12 @@
+name = "dinamik-qr"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# panelin yayınlandığı adres (ör. https://burak.dev); boş bırakılırsa her yerden istek kabul edilir
+ALLOWED_ORIGIN = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qr"
+database_id = "BURAYA_D1_ID"   # npx wrangler d1 create qr çıktısındaki id

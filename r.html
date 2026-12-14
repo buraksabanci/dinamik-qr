@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Yönlendiriliyor…</title>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070b16;color:#e8eef7;font:16px system-ui,sans-serif;text-align:center}
+  .b{padding:24px}
+  .ring{width:46px;height:46px;border-radius:50%;border:3px solid rgba(94,200,255,.2);border-top-color:#5ec8ff;margin:0 auto 16px;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  small{color:#93a1b5;display:block;margin-top:6px;font-family:ui-monospace,Consolas,monospace}
+  a{color:#5ec8ff}
+</style>
+</head>
+<body>
+<div class="b" id="b"><div class="ring"></div><div>Yönlendiriliyor…</div></div>
+<script>
+/* Demo modundaki yönlendirici. Canlıda bu işi server/worker.js yapar (GET /r/:slug → 302). */
+(async () => {
+  const slug = new URLSearchParams(location.search).get('k') || '';
+  const r = await QRStore.hit(slug);
+  if (!r) { document.getElementById('b').innerHTML = `<div>Bu QR kod bulunamadı.</div><small>/r/${slug.replace(/[<>&"]/g, '')}</small><p><a href="./">Panele dön</a></p>`; return; }
+  document.getElementById('b').insertAdjacentHTML('beforeend', `<small>${r.total}. tarama kaydedildi</small>`);
+  setTimeout(() => location.replace(r.target), 900);
+})();
+</script>
+</body>
+</html>

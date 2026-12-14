@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinamik QR · Hasan Burak Sabancı</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23eef1f6'/%3E%3Crect x='14' y='22' width='36' height='20' rx='10' fill='%23c8962e'/%3E%3C/svg%3E">
+<script src="vendor/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<style>
+  :root{--bg:#070b16;--panel:#0d1424;--panel2:#111a2e;--line:rgba(255,255,255,.09);--fg:#e8eef7;--dim:#93a1b5;--acc:#5ec8ff;--ok:#4fd1b8;--bad:#ff7a6b;
+        --mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px max(18px,4vw);border-bottom:1px solid var(--line)}
+  header .back{font-size:13px;color:var(--dim);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:99px}
+  header .back:hover{color:var(--fg)}
+  header h1{font-size:18px}
+  header .k{font:11px var(--mono);letter-spacing:.16em;color:var(--acc);text-transform:uppercase}
+  .mode{margin-left:auto;font:600 12px var(--mono);padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+  .mode b{color:var(--ok)}
+  main{max-width:1180px;margin:0 auto;padding:22px max(16px,3vw) 60px}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .how div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .how b{display:block;font:700 11px var(--mono);letter-spacing:.14em;color:var(--acc);margin-bottom:4px}
+  .how span{color:#c5cfdd;font-size:14px}
+  .grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h3{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+  label{display:block;font-size:12.5px;color:var(--dim);margin:10px 0 4px}
+  input{width:100%;font:15px system-ui,sans-serif;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+  input:focus{border-color:var(--acc)}
+  .pre{display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .pre span{padding:0 0 0 12px;color:var(--dim);font:13px var(--mono);white-space:nowrap}
+  .pre input{border:0;padding-left:2px;font-family:var(--mono)}
+  button,.btn{font:600 14px system-ui,sans-serif;padding:10px 16px;border-radius:99px;border:1px solid var(--acc);color:var(--fg);background:color-mix(in srgb,var(--acc) 15%,transparent);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  button.pri{background:var(--acc);color:#04121c}
+  button.ghost{border-color:var(--line);background:none;color:var(--dim)}
+  button.danger{border-color:color-mix(in srgb,var(--bad) 60%,transparent);background:none;color:var(--bad)}
+  button:hover{filter:brightness(1.12)}
+  .msg{font-size:13px;margin-top:8px;min-height:1.2em}
+  .msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .list{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .item{text-align:left;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;cursor:pointer}
+  .item.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel2))}
+  .item b{font-size:14.5px}
+  .item small{color:var(--dim);font:12px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .n{grid-row:span 2;text-align:right;align-self:center;font:800 20px system-ui}
+  .item .n small{display:block;font:11px var(--mono);color:var(--dim)}
+  .detail{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px}
+  .qr{background:#fff;border-radius:14px;padding:14px;aspect-ratio:1;display:grid;place-items:center}
+  .qr svg{width:100%;height:100%}
+  .short{font:13px var(--mono);color:var(--acc);word-break:break-all;margin-top:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .swatches{display:flex;gap:6px;margin-top:10px}
+  .swatches button{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent}
+  .swatches button.on{border-color:var(--fg)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .stat{background:var(--panel2);border-radius:12px;padding:10px 12px}
+  .stat small{color:var(--dim);font-size:12px}
+  .stat b{display:block;font-size:22px}
+  .chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding:8px 0 0;border-bottom:1px solid var(--line)}
+  .chart div{flex:1;background:linear-gradient(to top,color-mix(in srgb,var(--acc) 45%,transparent),var(--acc));border-radius:4px 4px 0 0;min-height:2px;position:relative}
+  .chart div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:11px var(--mono);white-space:nowrap;background:#000;padding:2px 6px;border-radius:6px;margin-bottom:4px}
+  .axis{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--dim);margin-top:4px}
+  .dev{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:6px;background:var(--panel2)}
+  .dev i{display:block;height:100%}
+  .legend{display:flex;gap:14px;font-size:12.5px;color:var(--dim);margin-top:6px}
+  .legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+  .note{font-size:12.5px;color:var(--dim);margin-top:10px}
+  .flash{animation:flash 1.2s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 var(--ok)}30%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 40%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+  footer{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw) 40px;color:var(--dim);font-size:12.5px}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr} .detail{grid-template-columns:1fr} .qr{max-width:280px;margin:0 auto} }
+  @media (max-width:640px){ .how{grid-template-columns:1fr} .mode{margin-left:0} }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="https://buraksabanci.pages.dev/" id="backLink">← Portfolyoya dön</a>
+  <div><div class="k">Demo · Hasan Burak Sabancı</div><h1>Dinamik QR Yönlendirme</h1></div>
+  <div class="mode" id="mode"></div>
+</header>
+<main>
+  <section class="how">
+    <div><b>01 · OLUŞTUR</b><span>Kısa bir ad ve hedef adres gir; QR kod anında oluşur.</span></div>
+    <div><b>02 · BAS</b><span>QR'ı broşüre, menüye ya da CV'ye bas. Kod hiç değişmeyecek.</span></div>
+    <div><b>03 · YÖNET</b><span>Hedefi istediğin an değiştir, kaç kez ve hangi cihazdan tarandığını izle.</span></div>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <h3>Yeni QR</h3>
+      <form id="form" autocomplete="off">
+        <label for="slug">Kısa ad</label>
+        <div class="pre"><span>/r/</span><input id="slug" placeholder="ornek-menu" maxlength="32" required></div>
+        <label for="title">Başlık (isteğe bağlı)</label>
+        <input id="title" placeholder="Kış menüsü">
+        <label for="target">Hedef adres</label>
+        <input id="target" placeholder="https://..." inputmode="url" required>
+        <div class="row"><button class="pri" type="submit">QR oluştur</button></div>
+        <div class="msg" id="fmsg"></div>
+      </form>
+      <div class="list" id="list"></div>
+      <div class="row" id="resetRow"><button class="ghost" type="button" id="reset">Örnek verilere dön</button></div>
+    </section>
+    <section class="card" id="detail"></section>
+  </div>
+</main>
+<footer>Vanilla JavaScript · qrcode-generator · Sunucu: Cloudflare Workers + D1 (SQLite) · Kaynak kodu <code>server/</code> klasöründe</footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COLORS = ['#0b1220', '#1f4e9c', '#0b7a6b', '#b42318', '#6d28d9'];
+let sel = null, color = COLORS[0], lastTotal = {};
+
+$('mode').innerHTML = QRStore.mode === 'demo' ? 'Demo modu · <b>veriler bu tarayıcıda</b>' : '<b>●</b> Canlı sunucu';
+if (QRStore.mode !== 'demo') $('resetRow').remove();
+
+function qrSvg(text, fg) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 2; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m},${r + m}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + m * 2} ${n + m * 2}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="${fg}"/></svg>`;
+}
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function savePng(svg, name) {
+  const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 1024, 1024); c.toBlob(b => download(name, b)); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const fmtDate = s => s ? new Date(s).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+
+async function renderList() {
+  const links = await QRStore.list();
+  if (!sel && links.length) sel = links[0].slug;
+  $('list').innerHTML = links.map(l => `<button class="item ${l.slug === sel ? 'on' : ''}" data-s="${esc(l.slug)}" type="button">
+    <b>${esc(l.title)}</b><span class="n">${l.total}<small>tarama</small></span><small>/r/${esc(l.slug)} → ${esc(l.target.replace(/^https?:\/\//, ''))}</small></button>`).join('')
+    || '<p class="note">Henüz QR yok.</p>';
+  return links;
+}
+async function renderDetail(flash) {
+  if (!sel) { $('detail').innerHTML = '<p class="note">Soldan bir QR seç ya da yenisini oluştur.</p>'; return; }
+  const l = await QRStore.get(sel); if (!l) { sel = null; return renderDetail(); }
+  const url = QRStore.shortUrl(l.slug), svg = qrSvg(url, color);
+  const days = Object.entries(l.byDay), max = Math.max(1, ...days.map(d => d[1]));
+  const dv = Object.entries(l.devices), dt = dv.reduce((s, d) => s + d[1], 0) || 1, dc = { 'mobil': '#5ec8ff', 'masaüstü': '#ffb547' };
+  $('detail').innerHTML = `<h3>${esc(l.title)}</h3>
+    <div class="detail">
+      <div>
+        <div class="qr" id="qrbox">${svg}</div>
+        <div class="short">${esc(url)}</div>
+        <div class="swatches">${COLORS.map(c => `<button type="button" data-c="${c}" class="${c === color ? 'on' : ''}" style="background:${c}" aria-label="Renk ${c}"></button>`).join('')}</div>
+        <div class="row"><button type="button" id="png">PNG indir</button><button type="button" class="ghost" id="svg">SVG</button></div>
+      </div>
+      <div>
+        <div class="row" style="margin-top:0"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener" id="try">▶ Taramayı dene</a></div>
+        <p class="note">${QRStore.mode === 'demo' ? 'Yeni sekmede açılır, taramayı sayar ve hedefe yönlendirir. Bu sekmeye dönünce sayaç artmış olur.' : 'Telefonunla tara ya da bağlantıyı aç.'}</p>
+        <div class="stats">
+          <div class="stat ${flash ? 'flash' : ''}"><small>Toplam</small><b>${l.total}</b></div>
+          <div class="stat"><small>Bugün</small><b>${l.today}</b></div>
+          <div class="stat"><small>Son tarama</small><b style="font-size:14px;margin-top:6px">${fmtDate(l.last)}</b></div>
+        </div>
+        <label>Son 14 gün</label>
+        <div class="chart">${days.map(([d, n]) => `<div style="height:${n / max * 100}%" data-t="${d.slice(5).split('-').reverse().join('.')} · ${n}"></div>`).join('')}</div>
+        <div class="axis"><span>${days[0][0].slice(5).split('-').reverse().join('.')}</span><span>bugün</span></div>
+        ${dv.length ? `<label>Cihaz</label><div class="dev">${dv.map(([k, n]) => `<i style="width:${n / dt * 100}%;background:${dc[k] || '#888'}"></i>`).join('')}</div>
+        <div class="legend">${dv.map(([k, n]) => `<span style="--c:${dc[k] || '#888'}">${esc(k)} %${Math.round(n / dt * 100)}</span>`).join('')}</div>` : ''}
+        <label for="edit">Hedef adres · QR değişmeden güncellenir</label>
+        <input id="edit" value="${esc(l.target)}" inputmode="url">
+        <div class="row"><button class="pri" type="button" id="save">Hedefi güncelle</button><button class="danger" type="button" id="del">Sil</button></div>
+        <div class="msg" id="dmsg"></div>
+        ${l.sample ? '<p class="note">Bu QR\'daki geçmiş taramalar örnek veridir.</p>' : ''}
+      </div>
+    </div>`;
+  $('png').onclick = () => savePng(svg, `qr-${l.slug}.png`);
+  $('svg').onclick = () => download(`qr-${l.slug}.svg`, new Blob([svg], { type: 'image/svg+xml' }));
+  document.querySelectorAll('.swatches button').forEach(b => b.onclick = () => { color = b.dataset.c; renderDetail(); });
+  $('save').onclick = async () => {
+    try { await QRStore.update(l.slug, { target: $('edit').value.trim() }); await renderList(); await renderDetail();
+      $('dmsg').className = 'msg ok'; $('dmsg').textContent = '✓ Güncellendi. Basılı QR aynı kaldı, taramalar artık yeni adrese gidiyor.'; }
+    catch (e) { $('dmsg').className = 'msg bad'; $('dmsg').textContent = e.message; }
+  };
+  let armed = 0; $('del').onclick = async () => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); $('del').textContent = 'Emin misin?'; setTimeout(() => { if ($('del')) $('del').textContent = 'Sil'; }, 4000); return; }
+    await QRStore.remove(l.slug); sel = null; await refresh();
+  };
+  lastTotal[l.slug] = l.total;
+}
+async function refresh() {
+  const before = sel ? lastTotal[sel] : undefined;
+  await renderList();
+  const l = sel && await QRStore.get(sel);
+  await renderDetail(l && before !== undefined && l.total > before);
+}
+$('list').onclick = e => { const b = e.target.closest('.item'); if (!b) return; sel = b.dataset.s; refresh(); };
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const slug = $('slug').value.trim().toLowerCase();
+  try { await QRStore.create({ slug, title: $('title').value.trim(), target: $('target').value.trim() }); sel = slug; e.target.reset();
+    $('fmsg').className = 'msg ok'; $('fmsg').textContent = '✓ QR oluşturuldu.'; await refresh(); }
+  catch (err) { $('fmsg').className = 'msg bad'; $('fmsg').textContent = err.message; }
+};
+$('slug').addEventListener('input', e => { e.target.value = e.target.value.toLowerCase().replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9-]/g, '-'); });
+$('reset')?.addEventListener('click', () => { QRStore.reset(); sel = null; refresh(); });
+addEventListener('focus', refresh);
+addEventListener('storage', refresh);
+refresh();
+</script>
+<script>try{if(localStorage.getItem('lang')==='en'){document.getElementById('backLink').textContent='← Back to portfolio'}}catch(e){}</script>
+</body>
+</html>

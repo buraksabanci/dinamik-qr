@@ -1,0 +1,5 @@
+{
+  "description": "Dynamic QR redirects: change where a printed QR points without reprinting, and track scans by day and device. Vanilla JS admin panel plus Cloudflare Worker and D1 (SQLite) with a history trigger and privacy-friendly scan logging.",
+  "topics": ["qr-code", "cloudflare-workers", "cloudflare-d1", "sqlite", "url-shortener", "javascript", "analytics", "turkish"],
+  "homepage": "https://buraksabanci.pages.dev/demo/qr/"
+}
